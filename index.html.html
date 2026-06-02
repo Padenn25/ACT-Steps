@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mein innerer Kompass</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #5a9e6a;
+    --moss: #3a7a4a;
+    --deep: #1a3a25;
+    --mist: #d4eeda;
+    --cream: #fffef5;
+    --warm: #fff9e0;
+    --yellow: #f5e03a;
+    --yellow-light: #fef7a0;
+    --yellow-mid: #f0d020;
+    --text: #1a2a1e;
+    --text-light: #4a5a4e;
+    --glass: rgba(255, 253, 230, 0.78);
+    --glass-border: rgba(255,255,200,0.55);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: #c8e8a0;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Animated gradient background */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 90% 70% at 10% 10%, #f5e84a 0%, transparent 55%),
+      radial-gradient(ellipse 70% 80% at 90% 5%, #c8e860 0%, transparent 50%),
+      radial-gradient(ellipse 60% 60% at 80% 80%, #f0d830 0%, transparent 55%),
+      radial-gradient(ellipse 80% 50% at 20% 90%, #a8d870 0%, transparent 55%),
+      radial-gradient(ellipse 100% 60% at 50% 50%, #d8f080 0%, transparent 65%);
+    background-color: #c8e878;
+    animation: bgShift 12s ease-in-out infinite alternate;
+  }
+
+  /* Blur blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+    z-index: 0;
+    animation: blobMove 15s ease-in-out infinite alternate;
+  }
+  .blob-1 { width: 600px; height: 600px; background: #f0e040; top: -150px; left: -100px; animation-delay: 0s; }
+  .blob-2 { width: 500px; height: 500px; background: #b0e060; bottom: -80px; right: -100px; animation-delay: 3s; }
+  .blob-3 { width: 400px; height: 400px; background: #f8e860; top: 35%; left: 55%; animation-delay: 6s; }
+
+  @keyframes bgShift {
+    0% { filter: brightness(1) saturate(1); }
+    100% { filter: brightness(1.08) saturate(1.1); }
+  }
+  @keyframes blobMove {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* Noise overlay */
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+  }
+
+  /* Main layout */
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 52px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .header-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--deep);
+    opacity: 0.6;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(64px, 16vw, 100px);
+    font-weight: 900;
+    color: var(--deep);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--moss);
+    display: block;
+  }
+
+  .header-sub {
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--text-light);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* Process cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    background: rgba(245, 240, 232, 0.88);
+  }
+
+  .card.active {
+    background: rgba(245, 240, 232, 0.95);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--deep);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-bottom: 6px;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  /* Process panel */
+  .process-panel {
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    animation: fadeUp 0.5s ease both;
+    display: none;
+  }
+
+  .process-panel.visible {
+    display: block;
+  }
+
+  .process-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(240, 208, 32, 0.4);
+  }
+
+  .process-icon-big {
+    font-size: 36px;
+  }
+
+  .process-title-big {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    color: var(--deep);
+  }
+
+  .process-subtitle {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* Steps */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(240, 208, 32, 0.25);
+    opacity: 0.4;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step.active, .step.done {
+    opacity: 1;
+  }
+
+  .step-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(26, 58, 37, 0.1);
+    border: 1.5px solid rgba(26, 58, 37, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--deep);
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .step.active .step-number {
+    background: var(--deep);
+    color: var(--yellow-light);
+    border-color: var(--deep);
+    box-shadow: 0 4px 12px rgba(26, 58, 37, 0.3);
+  }
+
+  .step.done .step-number {
+    background: var(--moss);
+    color: white;
+    border-color: var(--moss);
+  }
+
+  .step.done .step-number::after {
+    content: '✓';
+    font-size: 14px;
+  }
+
+  .step.done .step-num-text { display: none; }
+
+  .step-content { flex: 1; }
+
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--deep);
+    margin-bottom: 6px;
+  }
+
+  .step-instruction {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .step-instruction strong {
+    color: var(--moss);
+    font-weight: 500;
+  }
+
+  .step-prompt {
+    margin-top: 12px;
+    background: rgba(240, 208, 32, 0.15);
+    border-left: 3px solid var(--yellow-mid);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--deep);
+    line-height: 1.6;
+    font-style: italic;
+    display: none;
+  }
+
+  .step.active .step-prompt { display: block; }
+
+  /* Navigation buttons */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+  }
+
+  .btn-primary {
+    background: var(--deep);
+    color: var(--yellow-light);
+    box-shadow: 0 4px 14px rgba(26, 58, 37, 0.25);
+  }
+
+  .btn-primary:hover {
+    background: #0f2218;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(26, 58, 37, 0.35);
+  }
+
+  .btn-secondary {
+    background: rgba(26, 58, 37, 0.08);
+    color: var(--deep);
+    border: 1px solid rgba(26, 58, 37, 0.2);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(26, 58, 37, 0.15);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-light);
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .btn-ghost:hover { color: var(--deep); }
+
+  /* Done state */
+  .done-message {
+    text-align: center;
+    padding: 32px 20px;
+    display: none;
+  }
+
+  .done-message.visible { display: block; }
+
+  .done-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .done-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--deep);
+    margin-bottom: 10px;
+  }
+
+  .done-text {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.65;
+    max-width: 400px;
+    margin: 0 auto 24px;
+  }
+
+  /* Step progress bar */
+  .progress-bar {
+    height: 3px;
+    background: rgba(74, 124, 89, 0.15);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--yellow-mid), var(--moss));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .container { padding: 32px 16px 60px; }
+    .process-panel { padding: 24px 20px; }
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="noise"></div>
+
+<div class="container">
+
+  <header>
+    <p class="header-label">Mein persönlicher Begleiter</p>
+    <h1>Innerer<br><em>Kompass</em></h1>
+    <p class="header-sub">Basierend auf ACT nach Russ Harris.<br>Wähle einen Prozess und gehe ihn Schritt für Schritt durch.</p>
+  </header>
+
+  <div class="cards-grid" id="cardsGrid">
+    <div class="card" onclick="openProcess('defusion')">
+      <span class="card-icon">🌿</span>
+      <div class="card-title">Defusion</div>
+      <div class="card-desc">Abstand von belastenden Gedanken schaffen</div>
+    </div>
+    <div class="card" onclick="openProcess('akzeptanz')">
+      <span class="card-icon">🌊</span>
+      <div class="card-title">Akzeptanz</div>
+      <div class="card-desc">Unangenehmen Gefühlen Raum geben</div>
+    </div>
+    <div class="card" onclick="openProcess('moment')">
+      <span class="card-icon">🌱</span>
+      <div class="card-title">Im Moment</div>
+      <div class="card-desc">Zurück in den gegenwärtigen Augenblick</div>
+    </div>
+    <div class="card" onclick="openProcess('beobachter')">
+      <span class="card-icon">🔭</span>
+      <div class="card-title">Beobachter-Selbst</div>
+      <div class="card-desc">Gedanken aus der Vogelperspektive sehen</div>
+    </div>
+    <div class="card" onclick="openProcess('werte')">
+      <span class="card-icon">🧭</span>
+      <div class="card-title">Werte</div>
+      <div class="card-desc">Was wirklich wichtig ist, klären</div>
+    </div>
+    <div class="card" onclick="openProcess('handeln')">
+      <span class="card-icon">🌄</span>
+      <div class="card-title">Committed Action</div>
+      <div class="card-desc">Trotz Unbehagen wertebasiert handeln</div>
+    </div>
+  </div>
+
+  <div class="process-panel" id="processPanel">
+    <div class="process-header">
+      <div class="process-icon-big" id="panelIcon"></div>
+      <div>
+        <div class="process-title-big" id="panelTitle"></div>
+        <div class="process-subtitle" id="panelSubtitle"></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="steps" id="stepsContainer"></div>
+    <div class="done-message" id="doneMessage">
+      <div class="done-icon">✨</div>
+      <div class="done-title">Gut gemacht.</div>
+      <div class="done-text" id="doneText"></div>
+      <button class="btn btn-secondary" onclick="resetProcess()">Nochmals durchgehen</button>
+    </div>
+    <div class="nav-buttons" id="navButtons">
+      <button class="btn btn-ghost" onclick="closeProcess()">← Zurück</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary" id="btnPrev" onclick="prevStep()" style="display:none">Zurück</button>
+        <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Weiter</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const processes = {
+  defusion: {
+    icon: '🌿',
+    title: 'Defusion',
+    subtitle: 'Abstand von belastenden Gedanken',
+    done: 'Du hast Abstand von deinem Gedanken geschaffen. Er ist noch da, aber er hat weniger Macht über dich. Das ist genug.',
+    steps: [
+      {
+        title: 'Gedanke benennen',
+        instruction: 'Welcher Gedanke belastet dich gerade? Formuliere ihn so konkret wie möglich.',
+        prompt: '"Der Gedanke, der mich gerade beschäftigt, lautet: ..."'
+      },
+      {
+        title: 'Bemerken',
+        instruction: 'Sage dir innerlich den folgenden Satz. Nimm dir wirklich einen Moment dafür.',
+        prompt: '"Ich bemerke, dass mein Verstand mir gerade die Geschichte erzählt, dass ..."'
+      },
+      {
+        title: 'Anerkennen',
+        instruction: 'Dein Verstand tut, was Verstände eben tun. Er schützt dich, manchmal übertrieben. Sage dir:',
+        prompt: '"Ah, da ist wieder mein Verstand. Er macht sich Sorgen. Das kenne ich von ihm."'
+      },
+      {
+        title: 'Distanz verstärken',
+        instruction: 'Wähle eine der folgenden Varianten, je nachdem was sich richtig anfühlt.',
+        prompt: '"Danke, Verstand, für diesen Beitrag." — oder — "Das ist eine interessante Geschichte, die du da erzählst." — oder — stelle dir vor, der Gedanke ist ein Blatt auf einem Fluss, das langsam vorbeizieht.'
+      },
+      {
+        title: 'Prüfen',
+        instruction: 'Wie stark fühlt sich der ursprüngliche Gedanke jetzt noch an, verglichen mit dem Anfang? Auch ein kleiner Unterschied ist ein Erfolg.',
+        prompt: 'Du musst den Gedanken nicht loswerden. Das Ziel ist Abstand, nicht Stille.'
+      }
+    ]
+  },
+  akzeptanz: {
+    icon: '🌊',
+    title: 'Akzeptanz',
+    subtitle: 'Unangenehmen Gefühlen Raum geben',
+    done: 'Du hast dem Gefühl Raum gegeben, anstatt dagegen anzukämpfen. Das braucht Mut. Gut gemacht.',
+    steps: [
+      {
+        title: 'Gefühl lokalisieren',
+        instruction: 'Was spürst du gerade im Körper? Wo genau? Brust, Bauch, Kehle? Versuche es zu beschreiben, ohne es zu bewerten.',
+        prompt: '"Da ist ein Gefühl von ... in meiner/meinem ..."'
+      },
+      {
+        title: 'Beobachten',
+        instruction: 'Stelle dir vor, du bist ein neugieriger Forscher, der dieses Gefühl zum ersten Mal sieht. Wie gross ist es? Hat es eine Farbe, eine Textur, eine Temperatur?',
+        prompt: 'Keine Bewertung, nur Beobachtung. Es muss nichts werden.'
+      },
+      {
+        title: 'Raum geben',
+        instruction: 'Atme sanft in die Stelle im Körper, wo du das Gefühl spürst. Stelle dir vor, du machst Platz darum herum.',
+        prompt: '"Dieses Gefühl darf da sein. Ich muss es nicht loswerden."'
+      },
+      {
+        title: 'Nicht kämpfen',
+        instruction: 'Der Kampf gegen ein Gefühl verstärkt es meistens. Anstatt zu sagen "Hör auf damit", sage:',
+        prompt: '"Es ist okay, dass ich das fühle. Es macht mich menschlich." — Lass das Gefühl kommen und gehen wie eine Welle.'
+      },
+      {
+        title: 'Zurückschauen',
+        instruction: 'Wie intensiv fühlt sich das Gefühl jetzt noch an? Ist es ein bisschen weicher geworden? Selbst ein kleiner Unterschied zählt.',
+        prompt: 'Akzeptanz heisst nicht, dass das Gefühl verschwindet. Es heisst, dass es dich nicht mehr so stark kontrolliert.'
+      }
+    ]
+  },
+  moment: {
+    icon: '🌱',
+    title: 'Im Moment ankommen',
+    subtitle: 'Zurück in den gegenwärtigen Augenblick',
+    done: 'Du bist einen Moment lang wirklich hier gewesen. Das Leben passiert immer jetzt, nicht gestern und nicht morgen.',
+    steps: [
+      {
+        title: 'Innehalten',
+        instruction: 'Pause. Lege alles ab, was du gerade gedanklich trägst. Nur für diesen Moment.',
+        prompt: 'Kein To-do, keine Sorge, keine Planung. Nur jetzt.'
+      },
+      {
+        title: 'Hören',
+        instruction: 'Was hörst du gerade? Zähle drei Geräusche, auch ganz leise.',
+        prompt: 'Nicht bewerten, nur wahrnehmen. Ein Geräusch von draussen, von innen, vielleicht deinen eigenen Atem.'
+      },
+      {
+        title: 'Sehen',
+        instruction: 'Was siehst du, wenn du ohne Ziel um dich schaust? Zwei oder drei Dinge, die du gerade wirklich wahrnimmst.',
+        prompt: 'Farben, Formen, Licht. Nichts muss bedeutsam sein.'
+      },
+      {
+        title: 'Spüren',
+        instruction: 'Nimm wahr, wie dein Körper den Boden, den Stuhl, die Luft spürt. Wo berührt dein Körper gerade etwas?',
+        prompt: 'Das Gewicht deiner Hände, die Wärme deiner Füsse, das Heben und Senken deines Atems.'
+      },
+      {
+        title: 'Ankommen',
+        instruction: 'Du bist jetzt hier. Nimm einen tiefen Atemzug. Das Hier und Jetzt ist genug.',
+        prompt: '"Ich bin gerade hier. Das reicht."'
+      }
+    ]
+  },
+  beobachter: {
+    icon: '🔭',
+    title: 'Das Beobachter-Selbst',
+    subtitle: 'Der stabile Punkt hinter dem Gedankenstrom',
+    done: 'Du hast dein Beobachter-Selbst besucht. Dieser Ort ist immer da, auch wenn der Sturm stark ist.',
+    steps: [
+      {
+        title: 'Den Sturm bemerken',
+        instruction: 'Was tobt gerade in dir? Gedanken, Gefühle, Bilder? Benenne es kurz, ohne hineinzutauchen.',
+        prompt: '"Gerade gibt es in mir: ... und ... und ..."'
+      },
+      {
+        title: 'Einen Schritt zurücktreten',
+        instruction: 'Stelle dir vor, du trittst einen Schritt zurück und beobachtest alles das von aussen. Du bist nicht der Sturm. Du bist derjenige, der ihn wahrnimmt.',
+        prompt: '"Ich bemerke, dass da Gedanken sind. Ich bemerke, dass da Gefühle sind. Ich bin nicht diese Gedanken."'
+      },
+      {
+        title: 'Der Himmel',
+        instruction: 'Harris nutzt dieses Bild: Du bist der Himmel. Gedanken und Gefühle sind Wolken, die vorüberziehen. Der Himmel wird von keiner Wolke beschädigt.',
+        prompt: 'Wie wäre es, für einen Moment der Himmel zu sein, der die Wolken kommen und gehen sieht?'
+      },
+      {
+        title: 'Stabilität spüren',
+        instruction: 'Dieses beobachtende Selbst war immer da, als Kind, als Jugendlicher, heute. Es verändert sich nicht. Es ist dein stabiler Grund.',
+        prompt: '"Ich beobachte. Ich bin nicht das, was ich beobachte."'
+      }
+    ]
+  },
+  werte: {
+    icon: '🧭',
+    title: 'Werte klären',
+    subtitle: 'Was wirklich wichtig ist',
+    done: 'Werte sind kein Ziel, das man erreicht. Sie sind eine Richtung, in die man geht. Heute, in kleinen Schritten.',
+    steps: [
+      {
+        title: 'Bereich wählen',
+        instruction: 'In welchem Lebensbereich fühlst du dich gerade unzufrieden oder orientierungslos? Wähle einen.',
+        prompt: 'Beziehungen, Arbeit, Gesundheit, persönliches Wachstum, Freizeit, Gemeinschaft ...'
+      },
+      {
+        title: 'Die Frage stellen',
+        instruction: 'Was ist dir in diesem Bereich wirklich wichtig? Nicht was du erreichen willst, sondern wie du sein möchtest.',
+        prompt: '"In diesem Bereich möchte ich ein Mensch sein, der ... und der ..." — Echte Werte beschreiben eine Art zu sein, nicht ein Ergebnis.'
+      },
+      {
+        title: 'Prüfen',
+        instruction: 'Ist dieser Wert wirklich deiner, oder ist er von aussen auferlegt? Würdest du ihn verfolgen, auch wenn niemand es sieht?',
+        prompt: 'Wenn ja, ist es ein echter Wert. Wenn nicht, darf man ihn loslassen.'
+      },
+      {
+        title: 'Konkreter Schritt',
+        instruction: 'Was ist eine kleine konkrete Handlung, die du heute oder diese Woche tun könntest, die in Richtung dieses Wertes geht?',
+        prompt: 'Nicht perfekt. Nicht gross. Nur ein Schritt, der zeigt, wer du sein möchtest.'
+      }
+    ]
+  },
+  handeln: {
+    icon: '🌄',
+    title: 'Committed Action',
+    subtitle: 'Wertebasiert handeln, auch wenn es unbequem ist',
+    done: 'Handeln nach Werten bedeutet nicht, dass das Unbehagen verschwindet. Es bedeutet, dass du weisst, wofür du es in Kauf nimmst.',
+    steps: [
+      {
+        title: 'Das Hindernis benennen',
+        instruction: 'Was hält dich gerade davon ab zu handeln? Ein Gefühl, ein Gedanke, eine Gewohnheit?',
+        prompt: '"Was mich gerade aufhält, ist ..."'
+      },
+      {
+        title: 'Den Wert dahinter finden',
+        instruction: 'Warum wäre diese Handlung überhaupt wichtig? Was sagt das über das, was dir wichtig ist?',
+        prompt: '"Es wäre wichtig, weil mir ... am Herzen liegt."'
+      },
+      {
+        title: 'Akzeptieren, dass Unbehagen dazugehört',
+        instruction: 'Bedeutsames Handeln bringt fast immer Unbehagen mit sich. Das ist kein Zeichen, dass etwas falsch ist.',
+        prompt: '"Ich bin bereit, dieses Unbehagen mitzunehmen, weil mir ... wichtig ist."'
+      },
+      {
+        title: 'Einen konkreten Schritt festlegen',
+        instruction: 'Was genau wirst du tun? Wann? So konkret wie möglich.',
+        prompt: '"Ich werde ... am ... um ... tun." — Sehr klein ist besser als gar nicht.'
+      },
+      {
+        title: 'Loslegen',
+        instruction: 'Warte nicht darauf, dass das Gefühl besser wird. Handle jetzt, auch wenn das Unbehagen noch da ist.',
+        prompt: '"Ich muss mich nicht gut fühlen, um das Richtige zu tun."'
+      }
+    ]
+  }
+};
+
+let currentProcess = null;
+let currentStep = 0;
+
+function openProcess(key) {
+  currentProcess = key;
+  currentStep = 0;
+  const p = processes[key];
+
+  document.getElementById('panelIcon').textContent = p.icon;
+  document.getElementById('panelTitle').textContent = p.title;
+  document.getElementById('panelSubtitle').textContent = p.subtitle;
+
+  renderSteps();
+  document.getElementById('processPanel').classList.add('visible');
+  document.getElementById('doneMessage').classList.remove('visible');
+  document.getElementById('stepsContainer').style.display = 'flex';
+  document.getElementById('navButtons').style.display = 'flex';
+
+  document.getElementById('processPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Mark active card
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+function renderSteps() {
+  const p = processes[currentProcess];
+  const container = document.getElementById('stepsContainer');
+  container.innerHTML = '';
+
+  p.steps.forEach((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'step' + (i === currentStep ? ' active' : '') + (i < currentStep ? ' done' : '');
+    div.innerHTML = `
+      <div class="step-number">
+        <span class="step-num-text">${i + 1}</span>
+      </div>
+      <div class="step-content">
+        <div class="step-title">${step.title}</div>
+        <div class="step-instruction">${step.instruction}</div>
+        <div class="step-prompt">${step.prompt}</div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  updateProgress();
+  updateButtons();
+}
+
+function updateProgress() {
+  const p = processes[currentProcess];
+  const pct = ((currentStep + 1) / p.steps.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function updateButtons() {
+  const p = processes[currentProcess];
+  document.getElementById('btnPrev').style.display = currentStep > 0 ? 'inline-flex' : 'none';
+  const btn = document.getElementById('btnNext');
+  btn.textContent = currentStep === p.steps.length - 1 ? 'Abschliessen' : 'Weiter';
+}
+
+function nextStep() {
+  const p = processes[currentProcess];
+  if (currentStep < p.steps.length - 1) {
+    currentStep++;
+    renderSteps();
+    // scroll to active step
+    setTimeout(() => {
+      const steps = document.querySelectorAll('.step');
+      if (steps[currentStep]) steps[currentStep].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
+  } else {
+    // Done
+    document.getElementById('stepsContainer').style.display = 'none';
+    document.getElementById('navButtons').style.display = 'none';
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('doneText').textContent = p.done;
+    document.getElementById('doneMessage').classList.add('visible');
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+    renderSteps();
+  }
+}
+
+function resetProcess() {
+  currentStep = 0;
+  renderSteps();
+  document.getElementById('doneMessage').classList.remove('visible');
+  document.getElementById('stepsContainer').style.display = 'flex';
+  document.getElementById('navButtons').style.display = 'flex';
+}
+
+function closeProcess() {
+  document.getElementById('processPanel').classList.remove('visible');
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+  currentProcess = null;
+}
+</script>
+</body>
+</html>
